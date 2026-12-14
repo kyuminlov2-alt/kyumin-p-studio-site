@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zombie Defense Tower: Christmas Edition – Kyumin Park</title>
+<meta name="description" content="A Christmas tower-defense game made in GDevelop 5 by Kyumin Park. Build towers, stop the zombies, protect the presents!">
+<meta property="og:title" content="Zombie Defense Tower: Christmas Edition">
+<meta property="og:description" content="Build towers. Stop the zombies. Protect the presents!">
+<meta property="og:image" content="media/thumbnail.jpg">
+<style>
+  @font-face { font-family: 'Kenney'; src: url('media/kenney.ttf'); font-display: swap; }
+  :root { --navy: #161a28; --navy2: #1f2538; --gold: #ffd746; --red: #e62832; --green: #2ecc71; --text: #e9ecf3; --muted: #9aa3b8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: #12162a; }
+  body { background: linear-gradient(180deg, #12162a 0%, #141a2c 55%, #0d2a1e 100%); min-height: 100vh; color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.55; overflow-x: hidden; }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--gold); }
+  .pixel { font-family: 'Kenney', monospace; font-weight: normal; letter-spacing: 1px; }
+  .outline { text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 3px 0 #000; }
+
+  /* lights */
+  .lights { position: relative; z-index: 2; height: 38px; overflow: hidden; }
+  .lights::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 3px; background: #19301f; }
+  .lights i { position: absolute; top: 14px; width: 12px; height: 16px; border-radius: 50%; border: 2px solid #000; animation: tw 2.4s infinite; }
+  @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0; font-size: 14px; }
+  nav a { text-decoration: none; color: var(--muted); margin-left: 18px; }
+  nav a:hover { color: var(--gold); }
+  nav .back { margin-left: 0; }
+  @media (max-width: 700px) { nav div { display: none; } .cover small { display: none; } }
+
+  header { text-align: center; padding: 34px 0 18px; }
+  .label { display: inline-block; background: var(--navy); border: 3px solid var(--gold); border-radius: 12px; padding: 6px 22px;
+    color: #ffe16e; font-weight: 900; font-size: clamp(15px, 2.6vw, 22px); letter-spacing: 1px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  h1 { font-size: clamp(42px, 9vw, 96px); color: #ff4a4a; line-height: 1.05; margin: 14px 0 6px; }
+  .tagline { font-size: clamp(16px, 2.4vw, 21px); font-weight: 700; color: #fff; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .btn { display: inline-block; margin: 20px 8px 0; padding: 14px 30px; border-radius: 16px; border: 3px solid #000; text-decoration: none;
+    font-family: 'Kenney', monospace; font-size: 22px; color: #fff; background: var(--red); box-shadow: 0 6px 0 #7a0d14; transition: transform .1s; cursor: pointer; }
+  .btn:hover { transform: translateY(-2px); } .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a0d14; }
+  .btn.alt { background: var(--navy2); box-shadow: 0 6px 0 #000; color: var(--gold); border-color: var(--gold); }
+
+  section { margin: 56px 0; }
+  h2 { font-size: clamp(26px, 4vw, 38px); color: var(--gold); margin-bottom: 14px; }
+  h2 .num { background: var(--red); color: #fff; border: 2px solid #000; border-radius: 8px; padding: 0 10px; margin-right: 10px; text-shadow: none; }
+  .panel { background: rgba(22,26,40,.92); border: 2px solid #3a4157; border-radius: 16px; padding: 18px 20px; }
+  .frame { border: 4px solid var(--gold); outline: 3px solid #000; border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 14px 30px rgba(0,0,0,.45); }
+
+  /* game */
+  .game { position: relative; aspect-ratio: 16 / 9; }
+  .game iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: center / cover url('media/thumbnail.jpg'); cursor: pointer; }
+  .cover::before { content: ''; position: absolute; inset: 0; background: rgba(10,12,24,.45); }
+  .cover > * { position: relative; }
+  .cover .btn { margin: 0; font-size: 30px; padding: 18px 40px; }
+  .cover small { color: #fff; font-weight: 700; text-shadow: 0 2px 4px #000; }
+  .bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .bar button { background: var(--navy2); color: var(--gold); border: 2px solid var(--gold); border-radius: 10px; padding: 8px 14px; font-weight: 800; cursor: pointer; }
+
+  video { display: block; width: 100%; height: auto; }
+
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g6 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .shots img { width: 100%; display: block; border-radius: 12px; border: 3px solid #000; cursor: zoom-in; transition: transform .15s; }
+  .shots img:hover { transform: scale(1.02); }
+  .shots figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .card { background: var(--navy); border: 2px solid #3a4157; border-radius: 14px; padding: 10px; text-align: center; }
+  .card img { width: 100%; max-width: 130px; display: block; margin: 0 auto; border-radius: 10px; }
+  .card b { display: block; color: #fff; margin-top: 6px; } .card span { font-size: 12.5px; color: var(--muted); }
+  ul.feat { list-style: none; } ul.feat li { padding-left: 30px; position: relative; margin: 7px 0; }
+  ul.feat li::before { content: '★'; position: absolute; left: 4px; color: var(--gold); }
+  kbd { display: inline-block; min-width: 30px; text-align: center; background: #2a3148; border: 2px solid #000; border-bottom-width: 4px; border-radius: 7px;
+    padding: 1px 7px; font-family: inherit; font-weight: 800; color: #fff; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; } td { padding: 7px 6px; border-bottom: 1px solid #2c3246; vertical-align: top; }
+  td:first-child { width: 42%; white-space: nowrap; }
+  .poster img { width: 100%; display: block; }
+  footer { text-align: center; color: var(--muted); font-size: 13.5px; padding: 30px 0 50px; border-top: 1px solid #2c3246; margin-top: 60px; }
+
+  #lb { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; padding: 20px; }
+  #lb img { max-width: 100%; max-height: 100%; border: 4px solid var(--gold); border-radius: 12px; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="lights" id="lights"></div>
+
+<div class="wrap">
+  <nav>
+    <a class="back" href="../../work.html">← Back to my work</a>
+    <div><a href="#play">Play</a><a href="#trailer">Trailer</a><a href="#screens">Screenshots</a><a href="#how">How to play</a><a href="#about">About</a></div>
+  </nav>
+
+  <header>
+    <div class="label">ZOMBIE DEFENSE TOWER</div>
+    <h1 class="pixel outline">SAVE CHRISTMAS!</h1>
+    <p class="tagline">Build towers. Stop the zombies. Protect the presents!</p>
+    <p class="meta">A Christmas tower-defense game · made in GDevelop 5 · by Kyumin Park</p>
+    <a class="btn" href="#play">PLAY NOW</a><a class="btn alt" href="#trailer">WATCH TRAILER</a>
+  </header>
+
+  <!-- 1. PLAY -->
+  <section id="play">
+    <h2 class="pixel outline"><span class="num">1</span>PLAY THE GAME</h2>
+    <div class="frame game" id="gameBox">
+      <div class="cover" id="cover" role="button" tabindex="0" aria-label="Start the game">
+        <span class="btn">▶ PLAY</span>
+        <small>Click to load the game · best on a computer with a mouse &amp; keyboard</small>
+      </div>
+    </div>
+    <div class="bar">
+      <span>Sound on! 🔊 &nbsp;If the game doesn't react to keys, click inside it first.</span>
+      <span><button id="fs">⛶ Full screen</button> <button id="newtab">Open in new tab ↗</button> <a href="https://gd.games/games/76ea63b2-8e81-4922-b945-7f7302c97a18" target="_blank" rel="noopener"><button type="button">Play on gd.games ↗</button></a></span>
+    </div>
+  </section>
+
+  <!-- 2. TRAILER -->
+  <section id="trailer">
+    <h2 class="pixel outline"><span class="num">2</span>TRAILER</h2>
+    <div class="frame"><video controls preload="metadata" poster="media/thumbnail.jpg" playsinline>
+      <source src="media/trailer.mp4" type="video/mp4">Your browser can't play this video.</video></div>
+  </section>
+
+  <!-- 3. SCREENSHOTS -->
+  <section id="screens">
+    <h2 class="pixel outline"><span class="num">3</span>SCREENSHOTS</h2>
+    <div class="grid g3 shots">
+      <figure><img src="media/shot1.jpg" alt="Building towers next to the road" loading="lazy"><figcaption>Build towers next to the road</figcaption></figure>
+      <figure><img src="media/shot2.jpg" alt="A big wave of Santa-hat zombies" loading="lazy"><figcaption>Survive big zombie waves</figcaption></figure>
+      <figure><img src="media/shot3.jpg" alt="Upgrading a tower" loading="lazy"><figcaption>Upgrade towers – will it succeed?</figcaption></figure>
+      <figure><img src="media/shot4.jpg" alt="Krampus in Hard mode" loading="lazy"><figcaption>Hard mode: Krampus attacks</figcaption></figure>
+      <figure><img src="media/shot5.jpg" alt="Present rain mini game" loading="lazy"><figcaption>Mini game: present rain</figcaption></figure>
+      <figure><img src="media/shot6.jpg" alt="Whack-a-zombie mini game" loading="lazy"><figcaption>Mini game: whack-a-zombie</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 4. HOW TO PLAY -->
+  <section id="how">
+    <h2 class="pixel outline"><span class="num">4</span>HOW TO PLAY</h2>
+    <div class="grid g2">
+      <div class="panel">
+        <p style="margin-bottom:10px">Zombies walk down the dirt road toward the Christmas tree. If they reach it, you lose lives. Build towers on the grass to stop them, then press <b>NEXT WAVE</b>. Survive every wave to save Christmas!</p>
+        <ul class="feat">
+          <li><b>10 waves</b> in Normal mode, <b>12</b> in Hard mode</li>
+          <li><b>6 towers</b> – upgrade them up to level 5</li>
+          <li><b>10 zombie types</b> and <b>3 bosses</b></li>
+          <li>A <b>shop</b> with items and a mystery box</li>
+          <li><b>Mini games</b> and Christmas music</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <table>
+          <tr><td><kbd>1</kbd>–<kbd>6</kbd> + click grass</td><td>Choose a tower and build it</td></tr>
+          <tr><td>Click a tower</td><td>Select it</td></tr>
+          <tr><td><kbd>U</kbd> / <kbd>R</kbd> / <kbd>X</kbd> / <kbd>T</kbd></td><td>Upgrade / repair / sell / change target</td></tr>
+          <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd></td><td>Use bomb, ice, fix items</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>Start the next wave</td></tr>
+          <tr><td><kbd>B</kbd></td><td>Open the shop</td></tr>
+          <tr><td><kbd>F</kbd> / <kbd>P</kbd></td><td>Game speed / pause</td></tr>
+          <tr><td><kbd>H</kbd> · <kbd>Esc</kbd> · right-click</td><td>Help · close · cancel</td></tr>
+        </table>
+      </div>
+    </div>
+    <h2 class="pixel outline" style="font-size:24px;margin-top:26px">TOWERS</h2>
+    <div class="grid g6">
+      <div class="card"><img src="media/t_gun.png" alt=""><b>Gunner</b><span>Fast, cheap shots</span></div>
+      <div class="card"><img src="media/t_sniper.png" alt=""><b>Sniper</b><span>Long range, big damage</span></div>
+      <div class="card"><img src="media/t_frost.png" alt=""><b>Frost</b><span>Slows zombies</span></div>
+      <div class="card"><img src="media/t_cannon.png" alt=""><b>Cannon</b><span>Splash damage</span></div>
+      <div class="card"><img src="media/t_tesla.png" alt=""><b>Tesla</b><span>Chain lightning, hits ghosts</span></div>
+      <div class="card"><img src="media/t_mine.png" alt=""><b>Gold Mine</b><span>Makes gold</span></div>
+    </div>
+    <h2 class="pixel outline" style="font-size:24px;margin-top:26px">ENEMIES</h2>
+    <div class="grid g6">
+      <div class="card"><img src="media/z_walker.jpg" alt=""><b>Walker</b><span>The basic zombie</span></div>
+      <div class="card"><img src="media/z_runner.jpg" alt=""><b>Runner</b><span>Fast but weak</span></div>
+      <div class="card"><img src="media/z_brute.jpg" alt=""><b>Brute</b><span>Slow tank</span></div>
+      <div class="card"><img src="media/z_ghost.jpg" alt=""><b>Ghost</b><span>Invisible – Tesla only</span></div>
+      <div class="card"><img src="media/z_krampus.jpg" alt=""><b>Krampus</b><span>Hard mode boss</span></div>
+      <div class="card"><img src="media/z_boss.jpg" alt=""><b>The Mask King</b><span>Final boss</span></div>
+    </div>
+  </section>
+
+  <!-- 5. ABOUT -->
+  <section id="about">
+    <h2 class="pixel outline"><span class="num">5</span>ABOUT THE PROJECT</h2>
+    <div class="grid g2" style="align-items:start">
+      <div class="panel">
+        <p><b>Zombie Defense Tower: Christmas Edition</b> is my tower-defense game made in <b>GDevelop 5</b> for my ICT class. I wanted a bright, cozy Christmas world with a funny-spooky twist: zombies in Santa hats trying to steal the presents. Hard mode is darker and scarier, with Krampus as a new boss.</p>
+        <p style="margin-top:10px"><b>Made by:</b> Kyumin Park (2026)<br><b>Engine:</b> GDevelop 5 (HTML5 export)<br><b>Music:</b> “Carol of the Bells” and other public-domain Christmas songs, new piano arrangements<br><b>Fonts:</b> Kenney Mini Square, Noto Sans JP, Architects Daughter</p>
+        <p style="margin-top:14px"><a class="btn alt" style="font-size:16px;padding:10px 18px;margin:0" href="media/brand_kit.pdf" target="_blank" rel="noopener">BRAND KIT (PDF)</a></p>
+      </div>
+      <div class="frame poster"><img src="media/poster.jpg" alt="Zombie Defense Tower poster" loading="lazy"></div>
+    </div>
+  </section>
+
+  <footer>Zombie Defense Tower: Christmas Edition · made by Kyumin Park · Merry Christmas! 🎄</footer>
+</div>
+
+<div id="lb"><img alt=""></div>
+
+<script>
+  // Christmas lights
+  (function () {
+    var c = ['#ff3c3c', '#50dc64', '#ffdc3c', '#5aaaff', '#ff8cdc'], el = document.getElementById('lights');
+    for (var i = 0; i < 60; i++) { var b = document.createElement('i'); b.style.left = (12 + i * 46) + 'px'; b.style.background = c[i % 5];
+      b.style.boxShadow = '0 0 12px ' + c[i % 5]; b.style.animationDelay = (i % 7) * 0.33 + 's'; el.appendChild(b); }
+  })();
+
+  // Game: load only after a click (so music doesn't start by itself)
+  var GAME_URL = 'game/index.html';
+  var box = document.getElementById('gameBox'), cover = document.getElementById('cover');
+  function loadGame() {
+    if (box.querySelector('iframe')) return;
+    var f = document.createElement('iframe');
+    f.src = GAME_URL; f.title = 'Zombie Defense Tower'; f.allow = 'autoplay; fullscreen; gamepad'; f.allowFullscreen = true;
+    box.appendChild(f); cover.remove(); f.focus();
+  }
+  cover.addEventListener('click', loadGame);
+  cover.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); loadGame(); } });
+  document.getElementById('fs').onclick = function () { loadGame(); (box.requestFullscreen || box.webkitRequestFullscreen).call(box); };
+  document.getElementById('newtab').onclick = function () { window.open(GAME_URL, '_blank'); };
+
+  // Screenshot lightbox
+  var lb = document.getElementById('lb');
+  document.querySelectorAll('.shots img').forEach(function (im) { im.onclick = function () { lb.querySelector('img').src = im.src; lb.style.display = 'flex'; }; });
+  lb.onclick = function () { lb.style.display = 'none'; };
+
+  // Falling snow (gentle, stops when the tab is hidden)
+  (function () {
+    var cv = document.getElementById('snow'), x = cv.getContext('2d'), fl = [], W, H;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+    size(); addEventListener('resize', size);
+    for (var i = 0; i < 90; i++) fl.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.5, s: 0.3 + Math.random() * 0.9, d: Math.random() * 6 });
+    function tick() {
+      x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,0.8)';
+      fl.forEach(function (f) { f.y += f.s; f.x += Math.sin(f.y / 40 + f.d) * 0.4; if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+        x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
+</body>
+</html>
